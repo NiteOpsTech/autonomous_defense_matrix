@@ -1,0 +1,68 @@
+{
+  "matrix_level": 9,
+  "mode": "dry-run",
+  "generated_at": "2026-06-14T02:00:16.794573+00:00",
+  "source_log": "C:\\Users\\alexu\\Documents\\Codex\\2026-06-03\\files-mentioned-by-the-user-a\\work\\github\\autonomous_defense_matrix\\matrix_sample_firewall.log",
+  "incidents_evaluated": 2,
+  "incidents": [
+    {
+      "incident_id": "INC-2026-002",
+      "severity": "CRITICAL (Potential Reverse Shell Callout)",
+      "incident_type": "Critical Command and Control Callout",
+      "matched_playbook": "REVERSE_SHELL_CONTAINMENT",
+      "requires_ai_analysis": true,
+      "analyst_summary": "Likely C2 or reverse-shell egress attempt. Prioritize blocking the external destination and preserving source-host evidence.",
+      "indicators": {
+        "source_ip": "10.10.30.51",
+        "destination_ip": "185.220.101.5",
+        "targeted_port": 4444
+      },
+      "dry_run_actions": [
+        {
+          "step": 1,
+          "action": "NETWORK_ISOLATION",
+          "target": "destination_ip",
+          "target_value": "185.220.101.5",
+          "dry_run_command": "sudo iptables -A OUTPUT -d 185.220.101.5 -j DROP"
+        },
+        {
+          "step": 2,
+          "action": "CONTAINER_SUSPEND",
+          "target": "local_ai_engine",
+          "target_value": "local_ai_engine",
+          "dry_run_command": "docker pause local_ai_engine"
+        }
+      ]
+    },
+    {
+      "incident_id": "INC-2026-003",
+      "severity": "HIGH (Lateral Movement SSH Attempt)",
+      "incident_type": "High-Priority Internal SSH Pivot Attempt",
+      "matched_playbook": "LATERAL_MOVEMENT_MITIGATION",
+      "requires_ai_analysis": false,
+      "analyst_summary": "Likely lateral movement or credential-spray attempt over SSH. Prioritize isolating the source host and reviewing auth logs.",
+      "indicators": {
+        "source_ip": "10.10.10.15",
+        "destination_ip": "10.10.20.5",
+        "targeted_port": 22
+      },
+      "dry_run_actions": [
+        {
+          "step": 1,
+          "action": "HOST_BLOCK",
+          "target": "source_ip",
+          "target_value": "10.10.10.15",
+          "dry_run_command": "sudo iptables -A INPUT -s 10.10.10.15 -j DROP"
+        },
+        {
+          "step": 2,
+          "action": "EGRESS_BLOCK",
+          "target": "source_ip",
+          "target_value": "10.10.10.15",
+          "dry_run_command": "sudo iptables -A OUTPUT -s 10.10.10.15 -j DROP"
+        }
+      ]
+    }
+  ],
+  "next_level": "NanoMesh Phase 1: eBPF socket lifecycle telemetry"
+}
